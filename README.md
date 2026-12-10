@@ -12,7 +12,9 @@ Power & Safety Board for UT Dallas's Formula SAE car. It monitors the BMS and IM
 
 ## Overview
 
-This board is part of the electrical system of the UTD Formula SAE car. It watches the **BMS** (Battery Management System) and **IMD** (Insulation Monitoring Device) fault signals. When either one indicates a fault, the board latches that fault, so the fault stays flagged even if the cause has already cleared. All of the detection and latching is done with discrete 74HC logic gates, with no microcontroller.
+This board is part of the electrical system of the UTD Formula SAE car. It watches the **BMS** (Battery Management System) and **IMD** (Insulation Monitoring Device) fault signals. When either one indicates a fault, the board latches that fault, so the fault stays flagged even if the cause has already cleared. The latch is cleared only by a power cycle. All of the detection and latching is done with discrete 74HC logic gates, with no microcontroller.
+
+This board (PCB 1) outputs logic-level control signals, **Red_CTRL** and **GREEN_CTRL**, on J4. These drive the red and green indicator LEDs on PCB 2, the Display & Communication Board, which holds the LED drivers (MOSFETs and current-limiting resistors). These are the status lights the rules require so the team can see the high-voltage safety state.
 
 **Designer:** DD Ogunsanya, Electrical Engineering, The University of Texas at Dallas
 
@@ -24,7 +26,7 @@ This board is part of the electrical system of the UTD Formula SAE car. It watch
 | Regulated logic supply | 5 V (AMS1117-5.0 LDO) |
 | Faults monitored | BMS fault (J2) and IMD fault (J3) |
 | Fault logic | 74HC00 quad NAND (detection), 74HC02 quad NOR (latch and output control) |
-| Reset method | TODO: how is a latched fault cleared? |
+| Reset method | Power cycle only: removing the 12 V input lets the 5 V rail collapse and clears the latch (no reset button or external reset input) |
 | PCB layers | 2 (top and bottom copper) |
 
 ## Hardware overview
@@ -67,7 +69,7 @@ NOR SR latch truth table:
 
 In this design, `fault_detect` sets the latch. The latch **holds** the fault because of the feedback between the two NOR gates, even after the fault itself goes away. That makes it a simple, hardware-only memory element.
 
-<!-- TODO: Describe how the latch is reset (no dedicated reset input is visible on the schematic). -->
+**Reset by power cycle.** There is no reset button or external reset input. Once set, the NOR SR latch stays set for as long as the board has power. Removing the 12 V input lets the 5 V rail collapse, which clears the latch. When power is restored, the board starts in the normal (green) state until a new fault appears. This matches the FSAE requirement that a fault must remain indicated until the tractive system is fully powered down.
 
 ### 5. Output connector
 
@@ -77,12 +79,12 @@ In this design, `fault_detect` sets the latch. The latch **holds** the fault bec
 | :---: | --- | --- |
 | 1 | +5V | Regulated 5 V supply |
 | 2 | GND | Ground |
-| 3 | Red_CTRL | Red control output |
-| 4 | GREEN_CTRL | Green control output |
+| 3 | Red_CTRL | Latched fault. Turns the red LED on PCB 2 (Display & Communication Board) on and keeps it on |
+| 4 | GREEN_CTRL | Inverse of Red_CTRL. Turns the green LED on PCB 2 on when there is no latched fault |
 | 5 | bms_ok | Scaled BMS status signal |
 | 6 | IMD_ok | Scaled IMD status signal |
 
-<!-- TODO: Confirm what Red_CTRL and GREEN_CTRL drive (for example, the FSAE indicator lights?). -->
+PCB 1 generates only these logic-level control signals. The LED drivers (MOSFETs and current-limiting resistors) are on PCB 2. The red and green LEDs are the rule-required status lights showing the high-voltage safety state.
 
 ## Bill of materials
 
@@ -148,7 +150,7 @@ fsae-power-safety-board/
 
 ## Opening the project
 
-1. Install KiCad **TODO: version used**.
+1. Install KiCad 10.0.
 2. Clone this repo and open `kicad/<project-name>.kicad_pro`. <!-- TODO: fill in the project file name -->
 3. Open the schematic and PCB from the project manager.
 
@@ -160,7 +162,7 @@ fsae-power-safety-board/
 - [ ] Run DRC (Design Rule Check) and ERC, and fix any violations
 - [ ] Export Gerbers and drill files, then send the board to fabrication
 - [ ] Assemble the board
-- [ ] Bring-up: power on, confirm each fault triggers the latch, and confirm how the latch is reset
+- [ ] Bring-up: power on, confirm each fault triggers the latch and lights the red LED, and confirm a power cycle clears the latch and returns the board to the green state
 
 ## Tools
 
