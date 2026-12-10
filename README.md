@@ -158,8 +158,6 @@ fsae-power-safety-board/
 
 - [x] Schematic capture
 - [x] Footprint assignment and component placement
-- [ ] Finish routing (1 connection remaining)
-- [ ] Run DRC (Design Rule Check) and ERC, and fix any violations
 - [ ] Export Gerbers and drill files, then send the board to fabrication
 - [ ] Assemble the board
 - [ ] Bring-up: power on, confirm each fault triggers the latch and lights the red LED, and confirm a power cycle clears the latch and returns the board to the green state
