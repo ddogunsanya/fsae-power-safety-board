@@ -50,7 +50,12 @@ Both signals are active-high "OK" signals: a low level means a fault.
 
 **Detection (U3, 74HC00).** Gate U3A NANDs **bms_ok** and **IMD_OK** to produce **fault_detect**. Because it is a NAND, `fault_detect` goes high whenever either input goes low, i.e. when either the BMS or the IMD reports a fault.
 
-**Latching and outputs (U2, 74HC02).** The NOR gates of the 74HC02 form an SR latch (nets **FAULT_LATCHED** and **LATCH_FEEDBACK**) and generate the outputs **Red_CTRL** and **GREEN_CTRL**. **C7 (100 nF)** decouples U2.
+**Latching and outputs (U2, 74HC02).** Two cross-coupled NOR gates (**U2B** and **U2C**) form the SR latch, with the reset input tied permanently to `GND`:
+
+- `FAULT_LATCHED = NOR(GND, QBAR)` — drives **Red_CTRL** (latches high on a fault)
+- `QBAR = NOR(fault_detect, FAULT_LATCHED)` — drives **GREEN_CTRL** (high when no fault is latched)
+
+**C7 (100 nF)** decouples U2.
 
 ```
  J2 BMS ──► divider + filter ──► bms_ok ──┐
@@ -118,15 +123,14 @@ PCB 1 generates only these logic-level control signals. The LED drivers (MOSFETs
 
 - Two copper layers, with 4 mounting holes, one in each corner.
 - The 74HC00 and 74HC02 are through-hole DIP-14 packages.
-- KiCad layout statistics: 158 pads, 15 vias, 230 track segments, 15 nets.
-- Layout is nearly complete, with **1 connection left to route**.
+- Layout updated after simplifying the latch to two NOR gates (`U2B` and `U2C`, removing `U2D`).
 
 ## Design process
 
 - **Schematic capture.** Drew the circuit in KiCad's Schematic Editor.
 - **Footprint assignment.** Assigned a physical footprint to every symbol before layout.
 - **Component placement.** Placed the components on the two-layer board.
-- **Two-layer routing.** Routed the board on top and bottom copper, with one connection remaining.
+- **Two-layer routing.** Routed the board on top and bottom copper.
 - **Design changes.** Changed parts of the schematic along the way while doing the layout.
 
 All of this happened in December 2026.
