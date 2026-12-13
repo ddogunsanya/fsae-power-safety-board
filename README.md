@@ -146,16 +146,18 @@ All of this happened in December 2026.
 
 ```
 fsae-power-safety-board/
-├── kicad/      # KiCad project: .kicad_pro, .kicad_sch, .kicad_pcb  (TODO: commit KiCad files)
-├── images/     # schematic.png, pcb-layout.png
-├── docs/       # Notes, exported schematic PDF, etc.
+├── .kicad_pro                                    # KiCad project file
+├── .kicad_sch                                    # KiCad schematic
+├── .kicad_pcb                                    # KiCad PCB layout
+├── Kicad Schematic Safety Powerboard Picture.png # Schematic image
+├── Kicad PCB Safety powerboard.png               # PCB layout image
 └── README.md
 ```
 
 ## Opening the project
 
 1. Install KiCad 10.0.
-2. Clone this repo and open `kicad/<project-name>.kicad_pro`. <!-- TODO: fill in the project file name -->
+2. Clone this repo and open `.kicad_pro` in KiCad.
 3. Open the schematic and PCB from the project manager.
 
 ## Status and next steps
