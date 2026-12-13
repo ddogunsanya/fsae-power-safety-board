@@ -14,7 +14,7 @@ Power & Safety Board for UT Dallas's Formula SAE car. It monitors the BMS and IM
 
 This board is part of the electrical system of the UTD Formula SAE car. It watches the **BMS** (Battery Management System) and **IMD** (Insulation Monitoring Device) fault signals. When either one indicates a fault, the board latches that fault, so the fault stays flagged even if the cause has already cleared. The latch is cleared only by a power cycle. All of the detection and latching is done with discrete 74HC logic gates, with no microcontroller.
 
-This board (PCB 1) outputs logic-level control signals, **Red_CTRL** and **GREEN_CTRL**, on J4. These drive the red and green indicator LEDs on PCB 2, the Display & Communication Board, which holds the LED drivers (MOSFETs and current-limiting resistors). These are the status lights the rules require so the team can see the high-voltage safety state.
+This board (PCB 1) outputs logic-level control signals, **FAULT_LATCHED** and **QBAR**, on J4. These drive the red and green indicator LEDs on PCB 2, the Display & Communication Board, which holds the LED drivers (MOSFETs and current-limiting resistors). These are the status lights the rules require so the team can see the high-voltage safety state.
 
 **Designer:** DD Ogunsanya, Electrical Engineering, The University of Texas at Dallas
 
@@ -52,15 +52,15 @@ Both signals are active-high "OK" signals: a low level means a fault.
 
 **Latching and outputs (U2, 74HC02).** Two cross-coupled NOR gates (**U2B** and **U2C**) form the SR latch, with the reset input tied permanently to `GND`:
 
-- `FAULT_LATCHED = NOR(GND, QBAR)` — drives **Red_CTRL** (latches high on a fault)
-- `QBAR = NOR(fault_detect, FAULT_LATCHED)` — drives **GREEN_CTRL** (high when no fault is latched)
+- `FAULT_LATCHED = NOR(GND, QBAR)` — latches high on a fault (drives the red LED on PCB 2)
+- `QBAR = NOR(fault_detect, FAULT_LATCHED)` — high when no fault is latched (drives the green LED on PCB 2)
 
 **C7 (100 nF)** decouples U2.
 
 ```
  J2 BMS ──► divider + filter ──► bms_ok ──┐
-                                          ├──► [ U3A: 74HC00 NAND ] ──► fault_detect ──► [ U2: 74HC02 NOR latch ] ──► Red_CTRL   ──► J4
- J3 IMD ──► divider + filter ──► IMD_OK ──┘                                                                   └──► GREEN_CTRL ──► J4
+                                          ├──► [ U3A: 74HC00 NAND ] ──► fault_detect ──► [ U2: 74HC02 NOR latch ] ──► FAULT_LATCHED ──► J4
+ J3 IMD ──► divider + filter ──► IMD_OK ──┘                                                                   └──► QBAR          ──► J4
 ```
 
 NOR SR latch truth table:
@@ -84,8 +84,8 @@ In this design, `fault_detect` sets the latch. The latch **holds** the fault bec
 | :---: | --- | --- |
 | 1 | +5V | Regulated 5 V supply |
 | 2 | GND | Ground |
-| 3 | Red_CTRL | Latched fault. Turns the red LED on PCB 2 (Display & Communication Board) on and keeps it on |
-| 4 | GREEN_CTRL | Inverse of Red_CTRL. Turns the green LED on PCB 2 on when there is no latched fault |
+| 3 | FAULT_LATCHED | Latched fault. Turns the red LED on PCB 2 (Display & Communication Board) on and keeps it on |
+| 4 | QBAR | Inverse of FAULT_LATCHED. Turns the green LED on PCB 2 on when there is no latched fault |
 | 5 | bms_ok | Scaled BMS status signal |
 | 6 | IMD_ok | Scaled IMD status signal |
 
