@@ -4,11 +4,11 @@ Power & Safety Board for UT Dallas's Formula SAE car. It monitors the BMS and IM
 
 ## Schematic
 
-![Schematic](schematic.png)
+![Schematic](Kicad%20Schematic%20Safety%20Powerboard%20Picture.png)
 
 ## PCB layout
 
-![PCB layout](pcb-layout.png)
+![PCB layout](Kicad%20PCB%20Safety%20powerboard.png)
 
 ## Overview
 
