@@ -138,9 +138,13 @@ All of this happened in December 2026.
 ## What I learned
 
 <!-- TODO: Replace these prompts with your own takeaways. -->
-- TODO: What changed between the schematic and the final layout, and why
-- TODO: Placement or routing choices you'd make differently next time
-- TODO: What you learned about using standard logic ICs for safety functions
+How to implement a reliable hardware-only SR latch using cross-coupled 74HC02 NOR gates so a fault is remembered until power is removed, meeting FSAE rules that prohibit programmable logic in the safety path.
+
+Proper input protection and conditioning: P-channel MOSFET reverse-polarity protection with Zener gate clamp, TVS diode for transients, polyfuse, and resistor-divider + RC filter networks to safely interface 12 V fault signals to 5 V logic.
+
+Full KiCad workflow from schematic capture through footprint assignment, component placement, and two-layer routing (including strategic use of vias).
+
+The importance of verifying latch polarity and net-label consistency so the red indicator correctly turns on and stays on during a fault.
 
 ## Repository layout
 
